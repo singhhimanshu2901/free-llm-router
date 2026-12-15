@@ -1,7 +1,7 @@
 # free-llm-router
 
 [![PyPI version](https://img.shields.io/pypi/v/free-llm-router.svg)](https://pypi.org/project/free-llm-router/)
-<!--[![PyPI downloads](https://img.shields.io/pypi/dm/free-llm-router.svg)](https://pypi.org/project/free-llm-router/)-->
+<!-- [![PyPI downloads](https://img.shields.io/pypi/dm/free-llm-router.svg)](https://pypi.org/project/free-llm-router/) -->
 [![Python versions](https://img.shields.io/pypi/pyversions/free-llm-router.svg)](https://pypi.org/project/free-llm-router/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
