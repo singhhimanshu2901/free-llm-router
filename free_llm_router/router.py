@@ -1,7 +1,10 @@
 import os
 import time
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import requests
+
+from .chaos import ChaosSimulator
+from .compressor import build_compact_prompt
 
 
 class AllProvidersFailedError(Exception):
@@ -12,7 +15,8 @@ class AllProvidersFailedError(Exception):
 class Router:
     """
     Lightweight fallback router for free-tier LLM APIs
-    (Google Gemini, Groq, and OpenRouter).
+    (Google Gemini, Groq, and OpenRouter) with token compression
+    and built-in chaos testing.
     """
 
     DEFAULT_MODELS = {
@@ -28,6 +32,8 @@ class Router:
         models: Optional[Dict[str, str]] = None,
         timeout: int = 20,
         cooldown_seconds: int = 60,
+        chaos_rates: Optional[Dict[str, float]] = None,
+        chaos_latency: Optional[Tuple[float, float]] = None,
     ):
         self.providers = [p.lower() for p in (providers or ["gemini", "groq", "openrouter"])]
         self.timeout = timeout
@@ -41,6 +47,11 @@ class Router:
         self.api_keys = {**env_map, **(api_keys or {})}
         self.models = {**self.DEFAULT_MODELS, **(models or {})}
         self._rate_limited_until: Dict[str, float] = {}
+        self.chaos = (
+            ChaosSimulator(fail_rates=chaos_rates, latency_range=chaos_latency)
+            if (chaos_rates or chaos_latency)
+            else None
+        )
 
     def _is_available(self, provider: str) -> bool:
         if not self.api_keys.get(provider):
@@ -87,8 +98,14 @@ class Router:
         data = resp.json()
         return data["choices"][0]["message"]["content"]
 
-    def ask_with_meta(self, prompt: str, system: Optional[str] = None) -> Tuple[str, str]:
+    def ask_with_meta(
+        self,
+        prompt: str,
+        system: Optional[str] = None,
+        context_data: Any = None,
+    ) -> Tuple[str, str]:
         """Returns (response_text, provider_used)."""
+        final_prompt = build_compact_prompt(prompt, context_data=context_data)
         errors: Dict[str, str] = {}
 
         for provider in self.providers:
@@ -97,20 +114,23 @@ class Router:
                 continue
 
             try:
+                if self.chaos:
+                    self.chaos.maybe_inject(provider)
+
                 if provider == "gemini":
-                    text = self._call_gemini(prompt, system)
+                    text = self._call_gemini(final_prompt, system)
                 elif provider == "groq":
                     text = self._call_openai_compatible(
                         "groq",
                         "https://api.groq.com/openai/v1/chat/completions",
-                        prompt,
+                        final_prompt,
                         system,
                     )
                 elif provider == "openrouter":
                     text = self._call_openai_compatible(
                         "openrouter",
                         "https://openrouter.ai/api/v1/chat/completions",
-                        prompt,
+                        final_prompt,
                         system,
                     )
                 else:
@@ -126,7 +146,12 @@ class Router:
 
         raise AllProvidersFailedError(f"All providers failed: {errors}")
 
-    def ask(self, prompt: str, system: Optional[str] = None) -> str:
+    def ask(
+        self,
+        prompt: str,
+        system: Optional[str] = None,
+        context_data: Any = None,
+    ) -> str:
         """Returns response text from the first healthy provider."""
-        text, _ = self.ask_with_meta(prompt, system=system)
+        text, _ = self.ask_with_meta(prompt, system=system, context_data=context_data)
         return text
