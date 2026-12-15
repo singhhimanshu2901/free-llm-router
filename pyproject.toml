@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "free-llm-router"
+version = "0.1.0"
+authors = [
+  { name = "Himanshu Singh", email = "singhhimanshu2901@gmail.com" },
+]
+description = "Zero-bloat automatic fallback router for free-tier LLM APIs (Gemini, Groq, OpenRouter)."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+dependencies = [
+    "requests>=2.28.0"
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/singhhimanshu2901/free-llm-router"
