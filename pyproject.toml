@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "free-llm-router"
-version = "0.2.1"
+version = "0.3.0"
 authors = [
   { name = "Himanshu Singh", email = "singhhimanshu2901@gmail.com" },
 ]
-description = "Zero-bloat fallback router for free-tier LLM APIs (Gemini, Groq, OpenRouter) with token compression and chaos testing."
+description = "Zero-bloat fallback router for free-tier LLM APIs (Gemini, Groq, OpenRouter) with multi-key rotation, TTL caching, JSON auto-repair, token compression, and chaos testing."
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
